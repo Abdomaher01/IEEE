@@ -27,7 +27,9 @@ def make_windows(root: Path, window_size: int = 512, step_size: int = 2048):
     overlap trade-off without changing the grouped participant split.
     """
     table, _ = discover_trials(root)
-    table = table[(table.has_data) & (table.partition == "train")]
+    # Keep the optional CNN within the same Session 1-only analysis as the
+    # notebook; do not include other sessions if they are later added locally.
+    table = table[(table.has_data) & (table.partition == "train") & (table.session == 1)]
     windows, labels, participants = [], [], []
     for row in table.itertuples():
         x = preprocess_trial(read_forearm(row.record_path)).astype(np.float32)

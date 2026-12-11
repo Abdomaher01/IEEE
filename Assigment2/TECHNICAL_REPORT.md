@@ -2,7 +2,7 @@
 
 **IEEE EMBS CUSB AI Committee — Session 2 assignment**  
 **Dataset:** GRABMyo v1.1.0  
-**Scope:** Seven gesture classes; 16 forearm channels; participant-grouped learning.
+**Scope:** Session1-only data; seven gesture classes; 16 forearm channels; participant-grouped learning.
 
 ## 1. Objective
 
@@ -12,7 +12,7 @@ Build a reproducible EMG gesture classifier and explain the signal processing, t
 
 GRABMyo contains recordings from 43 participants, three sessions on different days, 17 gestures, and seven repetitions per gesture. A trial contains 10,240 samples at 2,048 Hz in 32 columns. The model uses only forearm channels F1–F16 and gesture IDs 11–17: Wrist Extension, Wrist Flexion, Forearm Supination, Forearm Pronation, Hand Open, Hand Close, and Rest. A complete participant-session has 49 selected trials.
 
-The local folder contains only Session 1 for participants 1–30. It has 1,462 selected headers and 1,450 paired recordings; participants 1–29 have 49 complete recordings each and participant 30 has 29. Twelve selected headers lack `.dat` files. No Session 2 or Session 3 recordings are present. As a result, the prescribed 3,234-trial train set and 490-trial test set cannot be assembled. The fixed test is reported as unavailable; nested Session 1 participant-grouped evaluation is a clearly labeled substitute analysis.
+The downloaded raw dataset contains Session1 only, for participants 1–30; the notebook and training scripts explicitly ignore any other session folder. It has 1,462 selected headers and 1,450 paired recordings; participants 1–29 have 49 complete recordings each and participant 30 has 29. Twelve selected headers lack `.dat` files. No Session 2 or Session 3 recordings are present. As a result, the prescribed 3,234-trial train set and 490-trial test set cannot be assembled. The fixed test is reported as unavailable; nested Session 1 participant-grouped evaluation is a clearly labeled substitute analysis.
 
 ## 3. Signal processing
 
@@ -26,7 +26,7 @@ Each filtered trial contributes 16 features per channel across 16 forearm channe
 
 ## 5. Split and model selection
 
-The fixed assignment rule is encoded and asserted: train participants 1–33 in sessions 1–2; test participants 34–43 in session 3; all other combinations excluded. On local files, all 1,450 usable rows are training-partition Session 1 trials and no test rows exist. There are no duplicate trial keys. Five-fold GroupKFold keeps all trials of a participant together. Logistic Regression and RBF SVM use a StandardScaler inside their pipelines; Random Forest uses no scaling. Grid search optimizes macro F1. A majority classifier is included as a baseline. Nested GroupKFold estimates out-of-participant predictions on the available 30 participants without reusing each held-out participant during tuning.
+The assignment’s official partition (participants 1–33, Sessions 1–2 for training; participants 34–43, Session3 for testing) cannot be assembled with the downloaded data. The analysis is explicitly restricted to Session1 participants 1–30; all 1,450 usable rows are used as the training pool for grouped validation, and there are zero official test rows. There are no duplicate trial keys. Five-fold GroupKFold keeps all trials of a participant together. Logistic Regression and RBF SVM use a StandardScaler inside their pipelines; Random Forest uses no scaling. Grid search optimizes macro F1. A majority classifier is included as a baseline. Nested GroupKFold estimates out-of-participant predictions on the available 30 participants without reusing each held-out participant during tuning.
 
 ## 6. Results on available Session 1 data
 
@@ -55,9 +55,9 @@ The checkpoint, normalization parameters, and window configuration are saved und
 
 ## 8. Limitations and conclusion
 
-The principal limitation is missing Session 2/3 data. The available estimates measure generalization to unseen participants within Session 1, not robustness to a new recording day. Participant 30 is incomplete, modest class-count differences remain, and the selected filter/features are engineering choices that should be reassessed using training data if the complete dataset becomes available. Cross-validation results do not establish clinical utility or real-time readiness.
+The principal limitation is that only Session1 was downloaded; Session2/3 and the official held-out test are not used. The available estimates measure generalization to unseen participants within Session 1, not robustness to a new recording day. Participant 30 is incomplete, modest class-count differences remain, and the selected filter/features are engineering choices that should be reassessed using training data if the project scope changes and additional days are explicitly acquired. Cross-validation results do not establish clinical utility or real-time readiness.
 
-The notebook demonstrates a defensible preprocessing and evaluation pipeline and favors Logistic Regression among the three classical models. The corrected DWT feature labels are in the `D1` through `D4` order returned by the explicit reversal of PyWavelets' `[D4, D3, D2, D1]` detail coefficients; the report metrics above correspond to the final notebook rerun. The required Session 3 test should be run only after the missing recordings are obtained. See [LEARNING_GUIDE.md](LEARNING_GUIDE.md) for equations and teaching notes, and [README.md](README.md) for setup and commands.
+The notebook demonstrates a defensible preprocessing and evaluation pipeline and favors Logistic Regression among the three classical models. The corrected DWT feature labels are in the `D1` through `D4` order returned by the explicit reversal of PyWavelets' `[D4, D3, D2, D1]` detail coefficients; the report metrics above correspond to the final notebook rerun. The official Session 3 test is outside this Session1-only run and remains unreported. See [LEARNING_GUIDE.md](LEARNING_GUIDE.md) for equations and teaching notes, and [README.md](README.md) for setup and commands.
 
 ## Dataset reference
 

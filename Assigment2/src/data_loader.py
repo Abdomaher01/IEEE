@@ -46,7 +46,9 @@ def discover_trials(root: str | Path) -> tuple[pd.DataFrame, dict[str, int]]:
     """Inventory selected headers and note missing/orphan paired data files."""
     root = Path(root)
     rows = []
-    for header in sorted(root.glob("Session*/session*_participant*/session*_participant*_gesture*_trial*.hea")):
+    # Project scope is intentionally fixed to the downloaded Session 1 data.
+    # Keep this explicit so adding Session2/3 locally cannot alter discovery.
+    for header in sorted(root.glob("Session1/session*_participant*/session*_participant*_gesture*_trial*.hea")):
         match = FILENAME.fullmatch(header.stem)
         if not match:
             continue
@@ -58,8 +60,8 @@ def discover_trials(root: str | Path) -> tuple[pd.DataFrame, dict[str, int]]:
                      "header_path": str(header), "record_path": str(header.with_suffix("")),
                      "has_data": header.with_suffix(".dat").is_file()})
     table = pd.DataFrame(rows)
-    data_stems = {p.stem.lower() for p in root.glob("Session*/session*_participant*/session*_participant*_gesture*_trial*.dat")}
-    header_stems = {p.stem.lower() for p in root.glob("Session*/session*_participant*/session*_participant*_gesture*_trial*.hea")}
+    data_stems = {p.stem.lower() for p in root.glob("Session1/session*_participant*/session*_participant*_gesture*_trial*.dat")}
+    header_stems = {p.stem.lower() for p in root.glob("Session1/session*_participant*/session*_participant*_gesture*_trial*.hea")}
     counts = {
         "selected_headers": len(table),
         "complete_pairs": int(table["has_data"].sum()) if len(table) else 0,

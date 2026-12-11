@@ -7,12 +7,12 @@ IEEE EMBS CUSB · AI Committee · Session 2 Assignment: a reproducible, trial-le
 - **Source:** [PhysioNet GRABMyo v1.1.0](https://physionet.org/content/grabmyo/1.1.0/) — Pradhan, A., He, J. & Jiang, N., *Scientific Data* 9, 733 (2022).
 - **Channels used:** **16 forearm channels (`F1–F16`, columns 1–16)** ONLY; wrist (`W1–W12`) and unused (`U1–U4`) channels are excluded.
 - **Gestures used (7 classes, IDs `11–17`):** Wrist Extension (`11`), Wrist Flexion (`12`), Forearm Supination (`13`), Forearm Pronation (`14`), Hand Open (`15`), Hand Close (`16`), and Rest (`17`). Finger gestures `1–10` are ignored.
-- **Local data scope:** The local `../../data/Assigment2/GRABMyo/` directory contains `Session1` recordings for participants `1–30` (`1,462` selected headers, **`1,450` complete `.hea + .dat` paired trials** across all 7 gestures; participants `1–29` have `49/49` trials each, participant `30` has `29/49` complete `.dat` pairs and `12` headers missing `.dat`). `Session2` and `Session3` (`participants 34–43`) are absent in the local directory.
-- **Honest evaluation protocol:** Because the `Session3` unseen-day test set (`participants 34–43`) is not present on disk, unseen-day metrics are **not** fabricated. Model selection uses 5-fold `GroupKFold` on the `1,450` available training trials, and Stage 7 reports **5-fold Nested `GroupKFold` Out-of-Fold (OOF) Evaluation** on genuinely unseen participants within `Session1`. (If `Session2` and `Session3` are later added to `../../data/Assigment2/GRABMyo/`, re-running [EMG_Gesture_Recognition.ipynb](EMG_Gesture_Recognition.ipynb) automatically executes the fixed `3,234` train / `490` `Session3` test split.)
+- **Local data scope:** The downloaded raw dataset is intentionally **Session1 only**, under `../../data/Assigment2/GRABMyo/Session1/`, covering participants `1–30` (`1,462` selected headers, **`1,450` complete `.hea + .dat` paired trials** across all 7 gestures; participants `1–29` have `49/49` trials each, participant `30` has `29/49` complete `.dat` pairs and `12` headers missing `.dat`). No Session2 or Session3 files are included or used.
+- **Honest evaluation protocol:** The assignment’s official unseen-day test uses participants `34–43` in Session3 and cannot be run with the downloaded Session1-only dataset. The notebook and scripts are explicitly scoped to Session1; results are **5-fold nested GroupKFold OOF estimates across participants within Session1**, not unseen-day test results. Adding other session folders will not silently expand training or alter this analysis.
 
 ---
 
-## Stage-by-Stage Pipeline Summary
+## Session 1-only Stage-by-Stage Pipeline Summary
 
 1. **Stage 1 — Data Loading and Metadata:**
    - Discovered all WFDB headers and `.dat` files under `../../data/Assigment2/GRABMyo/`, parsed `(session, participant, gesture, trial)`, filtered to gestures `11–17`, and verified `0` orphan `.dat` files and `0` duplicate trial keys.
@@ -31,7 +31,7 @@ IEEE EMBS CUSB · AI Committee · Session 2 Assignment: a reproducible, trial-le
      - **Time–frequency via 4-level `db4` DWT (5):** `DWT_D1..D4_Energy` and normalized Shannon `DWT_Entropy`.
    - Verified on an artificial sinusoidal signal (`256` finite outputs) and inspected training-only RMS/MPF class distributions.
 5. **Stage 5 — Train / Test Split & Leakage Prevention:**
-   - Applied the assignment partition (`1–33`, `S1–S2` = train; `34–43`, `S3` = test) and asserted disjoint participant sets (`0` overlap), session constraints, and unique trial keys (`1,450` train rows, `0` Session 3 test rows on disk).
+   - Limited the analysis to Session1 participants `1–30`, asserted the Session 1-only boundary and unique trial keys, and confirmed that the official Session3 test is unavailable (`1,450` analysis trials; `0` test trials).
 6. **Stage 6 — Classification (5-Fold Participant-Grouped CV):**
    - Verified `0` participant overlap across all 5 `GroupKFold` folds (`24` train / `6` validation participants per fold).
    - Tuned **Logistic Regression**, **SVM (RBF)**, and **Random Forest** via `GridSearchCV(scoring="f1_macro")`, benchmarked against a `DummyClassifier(strategy="most_frequent")` baseline (`CV Macro F1 = 0.0362`).
@@ -69,7 +69,7 @@ IEEE EMBS CUSB · AI Committee · Session 2 Assignment: a reproducible, trial-le
 
 ## Setup and Re-execution
 
-Run commands from the `Assigment2/` directory (the folder containing this README). The notebook's default dataset path is `../../data/Assigment2/GRABMyo`; this keeps the raw dataset in its existing shared data location.
+Run commands from the `Assigment2/` directory (the folder containing this README). The notebook and scripts read only `../../data/Assigment2/GRABMyo/Session1`. The raw Session1 files remain in their existing shared data location; derived features, models, and results are written to `../../data/Assigment2/`.
 
 ```bash
 python -m venv .venv
@@ -86,7 +86,7 @@ Execute the notebook headlessly from `Assigment2/`:
 jupyter nbconvert --to notebook --execute --inplace EMG_Gesture_Recognition.ipynb
 ```
 
-Set `GRABMYO_ROOT` if the dataset resides somewhere else. Remove `../../data/Assigment2/cache_grabmyo/trial_features_v3.csv` only if recomputing features after modifying preprocessing or feature definitions.
+Set `GRABMYO_ROOT` if the Session1 dataset resides somewhere else. The notebook only searches its `Session1/` subfolder. Remove `../../data/Assigment2/cache_grabmyo/trial_features_v3.csv` only if recomputing features after modifying preprocessing or feature definitions.
 
 ## Additional project files
 
@@ -96,7 +96,7 @@ Set `GRABMYO_ROOT` if the dataset resides somewhere else. Remove `../../data/Ass
 - `src/data_loader.py`, `src/signal_processing.py`, and `src/features.py` provide reusable implementations of WFDB discovery/loading, filtering, and feature extraction.
 - `src/train_baseline.py` fits the selected Logistic Regression on the available training trials and saves `../../data/Assigment2/models/logistic_regression.joblib`. It fits a final inference model; use the notebook's cross-validation results for performance claims.
 - `src/predict.py` loads a WFDB trial and reports the predicted gesture and probabilities. Invoke it as `python -m src.predict ../../data/Assigment2/GRABMyo/Session1/session1_participant1/session1_participant1_gesture11_trial1` after training the model.
-- `src/cnn_model.py` and `src/train_cnn.py` are an optional PyTorch extension. Install with `pip install -r requirements-cnn.txt` (or install a CPU-only PyTorch build for a CPU machine), then use `python -m src.train_cnn --data ../../data/Assigment2/GRABMyo`. The checkpoint is saved under `../../data/Assigment2/models/`; its history CSV and training/validation plots go under `../../data/Assigment2/results/`. Validation participants are held out as groups; this does not substitute for the absent Session 3 test.
+- `src/cnn_model.py` and `src/train_cnn.py` are an optional PyTorch extension. It reads Session1 only and holds out participants 25–30 for grouped validation. Install with `pip install -r requirements-cnn.txt` (or install a CPU-only PyTorch build for a CPU machine), then use `python -m src.train_cnn --data ../../data/Assigment2/GRABMyo`. The checkpoint is saved under `../../data/Assigment2/models/`; its history CSV and training/validation plots go under `../../data/Assigment2/results/`. Its validation is within-day only, not the unavailable Session3 test.
 - The trained CNN validation accuracy peaked at `0.7847` with macro F1 `0.7784` at epoch 2. The saved epoch 3 checkpoint had lower validation loss (`0.6595`), as detailed in [TECHNICAL_REPORT.md](TECHNICAL_REPORT.md).
 
 Install `requirements.txt` into your project environment before rerunning. PyTorch is optional and intentionally excluded from the core install because it is large. The notebook was freshly executed from this folder; all cells completed without recorded errors. The separate modules were syntax-checked and exercised on a real GRABMyo trial.

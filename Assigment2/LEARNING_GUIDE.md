@@ -29,7 +29,7 @@ GRABMyo v1.1.0 records 43 participants on three different days, with seven trial
 
 The expected complete set is 49 trials per participant-session (7 gestures x 7 repetitions). The assignment's fixed training set is participants 1–33 in Sessions 1 and 2; its final test set is participants 34–43 in Session 3. Participants 1–33 in Session 3 and participants 34–43 in Sessions 1–2 are excluded. These rules make both identity and day novel in the final test.
 
-**Local inventory:** The supplied folder has Session 1 only for participants 1–30. Among selected gesture headers, 1,450 of 1,462 have a paired data file. Participants 1–29 have 49 complete trials each; participant 30 has 29. Session 2 and Session 3 are absent. Therefore the assignment test cannot be run locally. The notebook reports participant-held-out Session 1 cross-validation instead, clearly labeled as a substitute analysis, not as the required unseen-day test.
+**Local inventory:** The downloaded raw folder contains Session1 only for participants 1–30; the notebook and scripts are fixed to this scope. Among selected gesture headers, 1,450 of 1,462 have a paired data file. Participants 1–29 have 49 complete trials each; participant 30 has 29. Session 2 and Session 3 are absent. Therefore the assignment test cannot be run locally. The notebook reports participant-held-out Session 1 cross-validation instead, clearly labeled as a substitute analysis, not as the required unseen-day test.
 
 **Check yourself:** Why does a random trial split make the task easier than a participant split? What changes between recording days even when a person repeats the same gesture?
 
@@ -63,7 +63,7 @@ Filtering changes frequency content. Normalization rescales values; standardizat
 
 The assignment treats the five-second trial as one labeled observation. If a continuous recording is divided into windows, a window of `L` samples lasts `L/fs` seconds, and a step of `S` samples creates overlap `1-S/L`. Short windows reduce decision latency but estimate spectra less precisely and may not capture a stable gesture. Long windows improve statistical stability but respond more slowly. Window labels must follow the corresponding trial's gesture, participant, and session metadata.
 
-Overlapping windows are strongly correlated. If windows from the same trial or person are randomly split between training and test, the model can recognize person-specific patterns rather than generalize. Always split participants first, then form windows within each partition. The optional CNN script uses 1024-sample (0.5 s) windows with 50% overlap and participant-grouped validation.
+Overlapping windows are strongly correlated. If windows from the same trial or person are randomly split between training and test, the model can recognize person-specific patterns rather than generalize. Always split participants first, then form windows within each partition. The optional CNN script uses 512-sample (0.25 s) windows spaced one second apart and participant-grouped validation (participants 25–30 held out).
 
 **Check yourself:** How many seconds does a 1024-sample window represent at 2048 Hz? Why should overlap not increase the nominal number of independent participants?
 
@@ -117,7 +117,7 @@ Window length and overlap change latency and sample correlation. Feature selecti
 
 ## Stage 12 — Reproducibility and responsible conclusions
 
-Record data version, selected channels, label mapping, filter settings, feature definitions, participant partition, random seeds, library versions, and the exact evaluation mode. Never call Session 1 cross-validation the Session 3 test. The notebook and README preserve this distinction. When the missing Session 2/3 recordings become available, rerun the fixed split once at the end, with all decisions frozen using training data.
+Record data version, selected channels, label mapping, filter settings, feature definitions, participant partition, random seeds, library versions, and the exact evaluation mode. Never call Session 1 cross-validation the Session 3 test. The notebook and README preserve this distinction. This project remains Session1-only. The current results describe participant-held-out validation within that day, not cross-session or unseen-day performance.
 
 ### Dataset citation
 

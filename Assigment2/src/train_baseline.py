@@ -19,15 +19,17 @@ def main() -> None:
     parser.add_argument("--output", type=Path, default=Path("../../data/Assigment2/models/logistic_regression.joblib"))
     args = parser.parse_args()
     frame = pd.read_csv(args.features)
-    train = frame[frame["partition"].eq("train")].copy()
+    # This project deliberately trains from Session 1 only. Session 2/3 are
+    # outside the downloaded-data scope, even if copied into the raw folder.
+    train = frame[frame["partition"].eq("train") & frame["session"].eq(1)].copy()
     features = [name for name in frame.columns if name.startswith("F")]
     if len(features) != 256:
         raise ValueError(f"Expected 256 feature columns; found {len(features)}")
     if train.empty:
         raise ValueError("No training trials were found in the feature table")
     participants = set(train["participant"].astype(int))
-    if not participants.issubset(set(range(1, 34))) or set(train["session"].astype(int)) - {1, 2}:
-        raise ValueError("Training table violates the fixed participant/session assignment split")
+    if not participants.issubset(set(range(1, 34))) or set(train["session"].astype(int)) != {1}:
+        raise ValueError("Expected only Session 1 training trials from participants 1-33")
     model = Pipeline([
         ("scale", StandardScaler()),
         ("model", LogisticRegression(C=0.1, max_iter=5000, class_weight="balanced", random_state=42)),
