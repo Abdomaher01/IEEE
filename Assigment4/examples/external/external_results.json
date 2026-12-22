@@ -1,0 +1,287 @@
+[
+  {
+    "file": "external_01.jpg",
+    "title": "Construction worker harness (9253634989).jpg",
+    "author": "Pietra Check / NIOSH",
+    "license": "US public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Construction_worker_harness_(9253634989).jpg",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/6/60/Construction_worker_harness_%289253634989%29.jpg",
+    "prediction": "external_01_prediction.jpg",
+    "detections": [
+      {
+        "name": "helmet",
+        "confidence": 0.889,
+        "xyxy": [
+          1560.7,
+          577.9,
+          2215.9,
+          1169.8
+        ]
+      },
+      {
+        "name": "Person",
+        "confidence": 0.862,
+        "xyxy": [
+          797.5,
+          548.1,
+          2427.9,
+          2576.6
+        ]
+      },
+      {
+        "name": "no_vest",
+        "confidence": 0.85,
+        "xyxy": [
+          794.6,
+          836.9,
+          2053.3,
+          2169.2
+        ]
+      },
+      {
+        "name": "no_gloves",
+        "confidence": 0.8,
+        "xyxy": [
+          2947.1,
+          2087.5,
+          3151.4,
+          2361.3
+        ]
+      },
+      {
+        "name": "no_gloves",
+        "confidence": 0.734,
+        "xyxy": [
+          1977.2,
+          2049.4,
+          2103.8,
+          2286.6
+        ]
+      },
+      {
+        "name": "Person",
+        "confidence": 0.722,
+        "xyxy": [
+          786.6,
+          471.5,
+          3152.1,
+          2574.8
+        ]
+      },
+      {
+        "name": "helmet",
+        "confidence": 0.471,
+        "xyxy": [
+          2280.7,
+          355.1,
+          2716.6,
+          663.2
+        ]
+      }
+    ]
+  },
+  {
+    "file": "external_02.jpg",
+    "title": "On Edge (8744516460).jpg",
+    "author": "NIOSH",
+    "license": "US public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:On_Edge_(8744516460).jpg",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/e/e8/On_Edge_%288744516460%29.jpg",
+    "prediction": "external_02_prediction.jpg",
+    "detections": [
+      {
+        "name": "no_gloves",
+        "confidence": 0.404,
+        "xyxy": [
+          2868.8,
+          1397.7,
+          2982.9,
+          1510.2
+        ]
+      }
+    ]
+  },
+  {
+    "file": "external_03.jpg",
+    "title": "Beverly Willis, architect, wearing a hard hat at a construction site (LOC).jpg",
+    "author": "Library of Congress, Beverly Willis architectural photograph collection",
+    "license": "No known restrictions on publication (LOC)",
+    "source": "https://commons.wikimedia.org/wiki/File:Beverly_Willis,_architect,_wearing_a_hard_hat_at_a_construction_site_(LOC).jpg",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/0/03/Beverly_Willis%2C_architect%2C_wearing_a_hard_hat_at_a_construction_site_%28LOC%29.jpg",
+    "prediction": "external_03_prediction.jpg",
+    "detections": [
+      {
+        "name": "helmet",
+        "confidence": 0.873,
+        "xyxy": [
+          245.4,
+          196.0,
+          421.0,
+          337.6
+        ]
+      },
+      {
+        "name": "gloves",
+        "confidence": 0.694,
+        "xyxy": [
+          382.8,
+          656.1,
+          478.3,
+          760.0
+        ]
+      },
+      {
+        "name": "Person",
+        "confidence": 0.68,
+        "xyxy": [
+          138.1,
+          183.3,
+          519.5,
+          992.0
+        ]
+      }
+    ]
+  },
+  {
+    "file": "external_04.jpg",
+    "title": "A worker wears a helmet and visor at a Hong Kong construction site during a heatwave.jpg",
+    "author": "Hong Kong Free Press",
+    "license": "CC BY 4.0 https://creativecommons.org/licenses/by/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:A_worker_wears_a_helmet_and_visor_at_a_Hong_Kong_construction_site_during_a_heatwave.jpg",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/a/a5/A_worker_wears_a_helmet_and_visor_at_a_Hong_Kong_construction_site_during_a_heatwave.jpg",
+    "prediction": "external_04_prediction.jpg",
+    "detections": [
+      {
+        "name": "Person",
+        "confidence": 0.881,
+        "xyxy": [
+          1677.0,
+          1250.2,
+          2380.0,
+          2229.0
+        ]
+      },
+      {
+        "name": "helmet",
+        "confidence": 0.829,
+        "xyxy": [
+          1858.4,
+          1252.9,
+          2145.6,
+          1422.5
+        ]
+      },
+      {
+        "name": "helmet",
+        "confidence": 0.786,
+        "xyxy": [
+          1855.3,
+          1288.4,
+          2145.6,
+          1445.1
+        ]
+      },
+      {
+        "name": "vest",
+        "confidence": 0.698,
+        "xyxy": [
+          1889.6,
+          1532.5,
+          2362.0,
+          1935.7
+        ]
+      },
+      {
+        "name": "helmet",
+        "confidence": 0.465,
+        "xyxy": [
+          1389.7,
+          1955.1,
+          1611.8,
+          2111.2
+        ]
+      },
+      {
+        "name": "gloves",
+        "confidence": 0.385,
+        "xyxy": [
+          1665.0,
+          1779.4,
+          1812.4,
+          1885.7
+        ]
+      }
+    ]
+  },
+  {
+    "file": "external_05.jpg",
+    "title": "Construction Workers.jpg",
+    "author": "Paul Keheler",
+    "license": "CC BY 2.0 https://creativecommons.org/licenses/by/2.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Construction_Workers.jpg",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/4/4a/Construction_Workers.jpg",
+    "prediction": "external_05_prediction.jpg",
+    "detections": [
+      {
+        "name": "Person",
+        "confidence": 0.775,
+        "xyxy": [
+          209.2,
+          646.0,
+          811.3,
+          2232.8
+        ]
+      },
+      {
+        "name": "no_helmet",
+        "confidence": 0.623,
+        "xyxy": [
+          225.2,
+          840.8,
+          445.8,
+          1055.5
+        ]
+      },
+      {
+        "name": "no_vest",
+        "confidence": 0.334,
+        "xyxy": [
+          330.1,
+          981.5,
+          768.0,
+          1676.8
+        ]
+      },
+      {
+        "name": "no_gloves",
+        "confidence": 0.329,
+        "xyxy": [
+          656.8,
+          677.7,
+          807.4,
+          850.0
+        ]
+      },
+      {
+        "name": "goggles",
+        "confidence": 0.287,
+        "xyxy": [
+          251.4,
+          923.8,
+          420.5,
+          1073.3
+        ]
+      },
+      {
+        "name": "goggles",
+        "confidence": 0.28,
+        "xyxy": [
+          227.3,
+          858.7,
+          443.8,
+          1057.2
+        ]
+      }
+    ]
+  }
+]

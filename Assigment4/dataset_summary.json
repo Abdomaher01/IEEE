@@ -1,0 +1,50 @@
+{
+  "images": {
+    "train": 800,
+    "val": 200
+  },
+  "instances": {
+    "train": {
+      "helmet": 1282,
+      "gloves": 1548,
+      "vest": 1476,
+      "boots": 2003,
+      "goggles": 612,
+      "Person": 1962,
+      "no_helmet": 634,
+      "no_goggle": 265,
+      "no_gloves": 839,
+      "no_boots": 569,
+      "forklift": 275,
+      "no_vest": 437
+    },
+    "val": {
+      "helmet": 294,
+      "gloves": 381,
+      "vest": 340,
+      "boots": 481,
+      "goggles": 139,
+      "Person": 481,
+      "no_helmet": 179,
+      "no_goggle": 82,
+      "no_gloves": 203,
+      "no_boots": 178,
+      "forklift": 73,
+      "no_vest": 130
+    }
+  },
+  "names": [
+    "helmet",
+    "gloves",
+    "vest",
+    "boots",
+    "goggles",
+    "Person",
+    "no_helmet",
+    "no_goggle",
+    "no_gloves",
+    "no_boots",
+    "forklift",
+    "no_vest"
+  ]
+}

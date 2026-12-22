@@ -1,0 +1,7 @@
+[
+  "Both helmets are found. The person boxes overlap heavily, and one spans both workers. The no_gloves boxes fall on visible bare hands.",
+  "The only prediction is no_gloves on the orange barrier. The distant worker and helmet are missed. Small scale and background clutter may contribute.",
+  "The person and hard hat are located. The gloves prediction covers a hand that appears bare, a likely false detection in this dark photograph.",
+  "The worker, vest and helmet are found. Two helmet boxes overlap on the same head, and another falls near the bottle cap. The cluttered scene may explain the errors.",
+  "One worker is found, while the worker on the right is missed. The no_helmet box appears to overlap a hard hat. Occlusion and unusual poses make the scene difficult."
+]

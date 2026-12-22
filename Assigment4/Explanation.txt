@@ -1,0 +1,134 @@
+ASSIGNMENT 4 - YOLOv8 CONSTRUCTION PPE DETECTION
+
+This file explains the notebook and the supporting files. The notebook contains
+the executed code and visual outputs. The PDF summarizes the experiment.
+Downloaded datasets and original external photographs are stored in
+/home/abdo/Projects/mlearn/data, as requested. Derived images, training outputs
+and the report are in Assigment4.
+
+1. PROBLEM
+The goal is to locate people, forklifts and protective equipment in construction
+or industrial images. The model also predicts visible body regions that may
+lack a particular item. For example, an uncovered-head prediction can direct
+an officer to inspect a worker's head protection. A no_vest prediction can
+prompt a review of high-visibility clothing near moving equipment. Site rules
+and the actual scene determine whether action is appropriate.
+
+2. ENVIRONMENT
+The notebook imports PyTorch, Ultralytics, Pillow and YAML utilities. It prints
+the Python, PyTorch and Ultralytics versions, CUDA availability and GPU name.
+The local execution used the GPU recorded in environment.json. Colab installs
+Ultralytics automatically in its setup cell. Select a GPU runtime in Colab
+for practical training speed. The requirements file lists supporting packages.
+
+3. DATA DOWNLOAD AND EXPLORATION
+The archive comes from the Ultralytics Construction-PPE release. The code
+extracts it into the shared data directory and checks the images and labels
+folders for train and validation. The data.yaml file defines the original
+class order. The generated construction_ppe.yaml uses the local absolute
+dataset root and relative split paths. dataset_summary.json records counts
+of images and labeled instances by class. There is no separate test split.
+The source and license are https://docs.ultralytics.com/datasets/detect/construction-ppe/
+and https://creativecommons.org/licenses/by/4.0/.
+
+4. GROUND-TRUTH BOXES
+Every nonempty label row has five values. The first is the integer class ID.
+The remaining values are center x, center y, width and height, divided by the
+image width or height as appropriate. For an image of width W, the left edge
+is (center_x - width/2) * W, and the right edge uses a plus sign. The same
+calculation with image height gives the top and bottom edges. Normalization
+lets the annotation follow image resizing. The notebook draws three examples
+with class names from the original labels.
+
+5. DATA PREPARATION
+Training images update the network weights. Validation images monitor
+performance and help choose the best checkpoint. Ultralytics resizes and
+letterboxes inputs, scales pixels to 0-1 and applies training augmentations.
+Mosaic combines images, and flips and color changes increase variety.
+Geometric changes must transform and clip bounding boxes with the image.
+The original class IDs and labels were kept.
+
+6. TRAINING
+YOLO('yolov8n.pt') loads general COCO-pretrained weights. Fine-tuning replaces
+the detection output for the 12 assigned classes and updates the network on
+the training split. The run used 20 epochs, image size 512, batch 8, AdamW,
+initial learning rate 0.001, seed 42, two data workers and deterministic mode.
+Mosaic was disabled for the final five epochs. Mixed precision was disabled.
+The smaller image size and batch fit the available 4 GB GPU. The best checkpoint
+is runs/ppe_yolov8n/weights/best.pt. The same run folder contains last.pt,
+results.csv, results.png and the full resolved training arguments in args.yaml.
+The notebook reuses the trained checkpoint when present. Set RETRAIN=True to
+repeat training from the general pretrained weights.
+For the recorded run, train.py trained the checkpoint before the notebook was
+executed. The notebook then loaded it and ran validation and inference.
+
+7. VALIDATION
+The best checkpoint is evaluated on the validation split. Precision measures
+the fraction of predicted objects matched to annotations. Recall measures the
+fraction of annotated objects detected. Average precision summarizes a
+precision-recall curve. IoU measures the overlap of predicted and reference
+boxes. mAP@50 averages class AP at IoU 0.50. mAP@50-95 also averages over
+thresholds through 0.95, so it rewards more accurate box placement.
+validation_summary.json contains the measured aggregate and per-class values.
+The confusion matrix shows class matches and confusions, including unmatched
+background cases. The training plot shows loss and validation trends.
+
+Measured validation results were precision 0.814, recall 0.632, mAP@50 0.697
+and mAP@50-95 0.480. Person had the highest mAP@50-95 at 0.722.
+The no_goggle class had the lowest at 0.042, with recall 0.064.
+Small eye regions can be difficult to distinguish at 512-pixel input size.
+These figures describe the validation split used during development.
+
+8. EXTERNAL INFERENCE
+Five photographs were collected from Wikimedia Commons independently of the
+assigned archive. Their creators, source pages and licenses are recorded in
+the shared data folder at ppe_external/sources.json and credited in the report.
+The model predicts on each image at confidence 0.25. The notebook displays
+the original and the prediction, and external_results.json records boxes and
+confidence scores. These examples are qualitative and have no formal test
+score. The predicted overlays are modifications of the source photographs.
+
+Visual review of the five examples:
+1. Both helmets were found. The person boxes overlap and one spans both workers.
+   The no_gloves boxes fall on visible bare hands.
+2. The only prediction was no_gloves on an orange barrier. The distant worker
+   and helmet were missed. Small scale and clutter may have contributed.
+3. The person and helmet were found. The gloves box covers a hand that appears
+   bare, making it a likely false detection.
+4. The worker, vest and helmet were found. Two helmet boxes overlap on the
+   head and another appears near a bottle cap.
+5. One worker was found and the worker on the right was missed. The no_helmet
+   box appears to overlap a hard hat. Occlusion and unusual poses may contribute.
+These are visual judgments without external ground-truth annotations.
+An exact SHA-256 and simple perceptual hash screen found no exact matches
+between the external files and the assigned images. The nearest perceptual
+hash distances were 14-19 out of 64 bits. This screen cannot rule out every
+possible transformed duplicate.
+
+9. SAFETY INTERPRETATION
+A missing-PPE box is a prompt for human review. Check whether the body region
+is visible, whether the equipment is required for the task and whether the
+prediction is credible. Occlusion, small objects, unusual views and lighting
+can cause missed detections and false alarms. A missing positive detection
+alone does not establish that PPE is absent. The prototype cannot replace
+qualified safety inspections.
+
+10. ARCHITECTURE
+The backbone extracts visual features at progressively lower resolutions.
+C2f combines split feature paths and bottleneck blocks to reuse information.
+SPPF pools features to provide a larger context efficiently. The neck fuses
+features across resolutions. The detection head predicts box coordinates and
+class scores at several scales. Fine feature maps help locate small items such
+as gloves, while deeper, coarser features help represent larger objects.
+
+FILES
+Assignment4_YOLOv8_PPE.ipynb - executed notebook and explanations.
+Assignment4_Report.pdf - short report with results and image examples.
+examples/ground_truth - three images with original annotation overlays.
+examples/external - five predicted images and machine-readable detections.
+train.py - local training and validation workflow.
+postprocess.py - runs external inference with the saved checkpoint.
+ppe_helpers.py - data checks, drawing, metrics and prediction utilities.
+fetch_archive.py and fetch_external.py - download and attribution utilities.
+make_notebook.py and execute_notebook.py - build and execute the notebook.
+make_report.py - builds the PDF from saved results and reviewed error notes.

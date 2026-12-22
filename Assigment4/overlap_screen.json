@@ -1,0 +1,32 @@
+[
+  {
+    "file": "external_01.jpg",
+    "exact_matches": 0,
+    "nearest_image": "ultralytics-ppe-nov2026-626.jpg",
+    "dhash_distance": 16
+  },
+  {
+    "file": "external_02.jpg",
+    "exact_matches": 0,
+    "nearest_image": "ultralytics-ppe-nov2026-671.jpg",
+    "dhash_distance": 14
+  },
+  {
+    "file": "external_03.jpg",
+    "exact_matches": 0,
+    "nearest_image": "ultralytics-ppe-nov2026-554.jpg",
+    "dhash_distance": 18
+  },
+  {
+    "file": "external_04.jpg",
+    "exact_matches": 0,
+    "nearest_image": "source-936f88c34e040d660a61c3ecb109128a.jpg",
+    "dhash_distance": 18
+  },
+  {
+    "file": "external_05.jpg",
+    "exact_matches": 0,
+    "nearest_image": "source-e64c84be77dd02803594388ace5fe6a9.jpg",
+    "dhash_distance": 19
+  }
+]

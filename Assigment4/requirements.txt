@@ -1,0 +1,8 @@
+ultralytics==8.3.200
+matplotlib
+pillow
+pyyaml
+reportlab
+nbformat
+nbclient
+ipykernel

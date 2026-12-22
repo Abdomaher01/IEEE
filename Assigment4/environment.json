@@ -1,0 +1,7 @@
+{
+  "python": "3.12.3",
+  "torch": "2.12.1+cu130",
+  "ultralytics": "8.3.200",
+  "cuda": true,
+  "gpu": "NVIDIA GeForce RTX 2050"
+}

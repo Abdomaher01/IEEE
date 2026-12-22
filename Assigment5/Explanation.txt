@@ -1,0 +1,34 @@
+SESSION 5 — ARABIC ASPECT-BASED SENTIMENT ANALYSIS
+
+What the project does
+Each review can discuss several aspects. For each mentioned aspect the model predicts positive, negative or neutral. For example, a review may praise service while criticizing price. The output is a JSON dictionary for each review.
+
+1. Data and setup
+The notebook reads train.csv and test.csv from the competition data directory. It searches the notebook working directory, its data subfolder and the mlearn/data location relative to Assigment5. Set DATA explicitly if your files are elsewhere. Change FULL_NAME before running. Keep competition data private and use the official Kaggle download after joining the competition.
+
+2. Data analysis
+The notebook counts aspects, sentiments, aspect-sentiment pairs and aspects per review. It reports character lengths and compares aspect rates by platform and business category. A rate is the number of reviews mentioning an aspect divided by the number of reviews in that group. Rare pairs are visible in the sorted count table.
+
+3. Edge cases
+The notebook counts one-word reviews, repeated text, mixed Arabic and Latin script, text without Arabic script, emoji-heavy candidates, elongated spelling, mixed sentiment and the none aspect. It displays up to two labeled training examples per flag. Flags overlap. Script and symbol checks are approximate and do not establish a dialect. Inspect examples to discuss dialect variation. None is restricted to neutral.
+
+4. Preprocessing
+Unicode NFKC normalization reduces equivalent character forms. Removing Arabic diacritics and tatweel reduces spelling variation. Alef variants are normalized and whitespace is collapsed. Negation, punctuation, emoji and dialect words are retained because they may carry sentiment. Duplicate normalized texts stay in the same split to reduce validation leakage.
+
+5. Models
+The first model uses word unigram and bigram TF-IDF features. TF-IDF weights terms by their frequency and how unusual they are across documents. The second model adds character n-grams of lengths 3 to 5, which can help with spelling variation. Both use one-vs-rest logistic regression, with one binary classifier per valid aspect-sentiment pair. Vocabulary and IDF are fitted only on training rows during validation.
+
+6. Decoding and evaluation
+The model predicts probabilities for each pair. The decoder picks at most one sentiment per aspect, applies a threshold and falls back to the highest-scoring pair if no pair passes. The threshold and feature method are selected using validation micro-F1. Micro-F1 pools correct, predicted and true pairs across reviews. The notebook reports precision, recall, F1, per-aspect F1 and three mistakes. This validation score is a development estimate because it also guided selection.
+
+7. Final inference
+The chosen method is retrained on all labeled rows. The vectorizer, classifier, label order and threshold are saved together in absa_model.joblib. The notebook reloads the bundle and predicts test rows without using them for training or tuning. It writes the named submission CSV with review_id and aspect_sentiments columns. Load joblib files only from trusted sources.
+
+8. Unlabeled data
+The optional unlabeled set is unused. No pseudo-labeling or domain adaptation was performed, so there is no measured comparison for unlabeled data.
+
+9. Slides and submission
+The last notebook section generates Presentation.pdf from the measured local results. Add your actual public Kaggle score and explanations of the errors. Review the PDF for Arabic text rendering and readability. Run all cells and save the executed notebook. Upload the CSV to Kaggle and select it for final ranking. Place the notebook, CSV, model, README and slides in the requested Drive folder and submit its link through the IEEE website.
+
+Current status
+The notebook has been generated and its Python syntax checked. Real competition data, validation scores, trained weights, the submission CSV and measured slides require a local run with the official files. No leaderboard result has been obtained.
