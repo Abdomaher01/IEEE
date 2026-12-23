@@ -10,7 +10,7 @@ def code(s):
 md("""# Arabic aspect-based sentiment analysis
 Individual sparse-text classification experiment. Set your name and data path, then run all cells. Competition data stays local. No unlabeled data is used.""")
 code(r"""from pathlib import Path
-import json, re, unicodedata, platform
+import json, re, unicodedata, platform, os
 from collections import Counter
 import numpy as np
 import pandas as pd
@@ -25,11 +25,27 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.preprocessing import MultiLabelBinarizer
 from sklearn.metrics import f1_score, precision_score, recall_score
 
-FULL_NAME = "Your_Full_Name"
-OUT = Path.cwd()
-DATA = next((p for p in [OUT/'data', OUT.parent.parent/'data', OUT] if (p/'train.csv').exists()), None)
+FULL_NAME = "Abdalrahman_Maher"  # Confirm this matches your committee registration.
+OUT = Path.cwd().resolve()
+# The official competition files belong in mlearn/data.
+project = next((p for p in [OUT, *OUT.parents] if p.name.lower() == 'mlearn'), None)
+candidates = []
+if os.environ.get('ABSA_DATA_DIR'):
+    candidates.append(Path(os.environ['ABSA_DATA_DIR']).expanduser())
+if project is not None:
+    candidates.append(project/'data')
+candidates.extend([OUT/'data', OUT])
+def is_absa_data(p):
+    import csv
+    try:
+        with (p/'train.csv').open(encoding='utf-8-sig', newline='') as f:
+            header = set(next(csv.reader(f)))
+        return {'review_id','review_text','aspect_sentiments','platform','business_category'} <= header and (p/'test.csv').is_file()
+    except (OSError, StopIteration, UnicodeError):
+        return False
+DATA = next((p for p in candidates if is_absa_data(p)), None)
 if DATA is None:
-    raise FileNotFoundError("Set DATA to the folder containing train.csv and test.csv.")
+    raise FileNotFoundError("Official Arabic ABSA train.csv and test.csv not found. Run download_data.py or set ABSA_DATA_DIR to mlearn/data.")
 print("Data", DATA, "Output", OUT)
 train = pd.read_csv(DATA/'train.csv')
 texts = train.review_text.fillna('').astype(str)
@@ -154,7 +170,7 @@ assert len(submission)==len(test) and submission.review_id.is_unique
 submission.to_csv(OUT/(FULL_NAME+'_submission.csv'),index=False)
 display(submission.head())
 versions = f'Python {platform.python_version()}, pandas {pd.__version__}, numpy {np.__version__}, scipy {scipy.__version__}, sklearn {sklearn.__version__}, joblib {joblib.__version__}'
-(OUT/'README.txt').write_text('Run on your PC or Kaggle. '+versions+'\nSet DATA and FULL_NAME in the first cell. Run all cells. For inference, define the helper functions and constants, load absa_model.joblib with joblib.load, and call predict_submission(test, saved).\n',encoding='utf-8')""")
+(OUT/'README.txt').write_text('Run on your PC or Kaggle. '+versions+'\nSet FULL_NAME in the first cell. Official CSVs are discovered in mlearn/data, or set ABSA_DATA_DIR. Run all cells from Assigment5. For inference, define the helper functions and constants, load absa_model.joblib with joblib.load, and call predict_submission(test, saved).\n',encoding='utf-8')""")
 md("""## 7. Presentation
 Generate slides from actual local results. Add the public leaderboard score after submitting and explain the likely causes of the validation errors. No unlabeled data was used.""")
 code(r"""from matplotlib.backends.backend_pdf import PdfPages
@@ -163,15 +179,19 @@ import arabic_reshaper
 from bidi.algorithm import get_display
 def display_text(s):
     return get_display(arabic_reshaper.reshape(s)) if re.search(r'[\u0600-\u06FF]',s) else s
+def printable_symbols(s):
+    # Matplotlib's default PDF font cannot render many emoji.
+    return ''.join(f' [U+{ord(c):X}] ' if unicodedata.category(c) in ('So','Sk') else c
+                   for c in str(s) if c not in ('\ufe0f','\u200d'))
 def slide(pdf,title,lines):
     fig=plt.figure(figsize=(13.33,7.5),facecolor='#f6f8fc')
     fig.text(.06,.88,title,fontsize=24,weight='bold',color='#17345b')
-    wrapped=[textwrap.fill(str(line),width=105) for line in lines]
+    wrapped=[textwrap.fill(printable_symbols(line),width=105) for line in lines]
     units=sum(s.count('\n')+1.5 for s in wrapped)
     step=min(.065,.64/max(units,1))
     y=.76
     for s in wrapped:
-        fig.text(.07,y,'\n'.join(display_text(line) for line in s.split('\n')),fontsize=15,color='#20334d',va='top')
+        fig.text(.07,y,'\n'.join(display_text(line) for line in s.split('\n')),fontsize=15,color='#20334d',va='top',parse_math=False)
         y-=step*(s.count('\n')+1.5)
     pdf.savefig(fig)
     plt.close(fig)
@@ -188,7 +208,10 @@ with PdfPages(OUT/'Presentation.pdf') as pdf:
     slide(pdf,'Final pipeline',['Raw text → normalization → TF-IDF → logistic regression → threshold and aspect constraints → JSON → CSV',f"Selected: {best['method']}"])
     slide(pdf,'Validation results',[f"Micro-F1: {best['micro_f1']:.3f}",'Development score used for model selection. Add actual public leaderboard score after submission.']+[f"{r['aspect']}: {r['f1']:.3f}" for r in per])
     for i,r in enumerate(error_rows):
-        slide(pdf,f'Validation error {i+1}',[r['text'][:250],f"Truth: {r['truth']}",f"Prediction: {r['prediction']}",'Add your explanation of the likely cause.'])
+        missing = sorted(set(r['truth']) - set(r['prediction']))
+        extra = sorted(set(r['prediction']) - set(r['truth']))
+        flipped = [a for a in r['truth'] if a in r['prediction'] and r['truth'][a] != r['prediction'][a]]
+        slide(pdf,f'Validation error {i+1}',[r['text'][:250],f"Truth: {r['truth']}",f"Prediction: {r['prediction']}",f'Missed aspects: {missing}; extra aspects: {extra}; sentiment mismatch: {flipped}.','Possible cause: ambiguous wording or limited examples of the expression. Review the text to assess this.'])
 print('Presentation.pdf created')""")
 md("""## 8. Submission checklist
 Inspect all outputs and slides. Add the real public leaderboard score and your explanations of mistakes. Upload the CSV to Kaggle and select it for final ranking. Place the executed notebook, CSV, model, README and slides in the requested Drive folder. Submit its link on the IEEE website.""")

@@ -26,7 +26,7 @@ with tempfile.TemporaryDirectory() as tmp:
                 if cell["cell_type"] == "code":
                     exec(compile("".join(cell["source"]), "<cell>", "exec"), scope)
         assert (Path("Presentation.pdf")).exists()
-        assert len(pd.read_csv("Your_Full_Name_submission.csv")) == 5
+        assert len(pd.read_csv(scope["FULL_NAME"] + "_submission.csv")) == 5
     finally:
         os.chdir(root)
 print("Synthetic end-to-end test passed")

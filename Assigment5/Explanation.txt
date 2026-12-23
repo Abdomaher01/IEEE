@@ -4,7 +4,7 @@ What the project does
 Each review can discuss several aspects. For each mentioned aspect the model predicts positive, negative or neutral. For example, a review may praise service while criticizing price. The output is a JSON dictionary for each review.
 
 1. Data and setup
-The notebook reads train.csv and test.csv from the competition data directory. It searches the notebook working directory, its data subfolder and the mlearn/data location relative to Assigment5. Set DATA explicitly if your files are elsewhere. Change FULL_NAME before running. Keep competition data private and use the official Kaggle download after joining the competition.
+The notebook reads train.csv and test.csv from the competition data directory. It searches for mlearn/data in the working directory's ancestors, then checks local paths. Set ABSA_DATA_DIR to override the location. It checks the training header to avoid using an unrelated CSV. Change FULL_NAME before running. The download_data.py helper downloads the official archive using locally configured Kaggle authentication. See README.txt for instructions.
 
 2. Data analysis
 The notebook counts aspects, sentiments, aspect-sentiment pairs and aspects per review. It reports character lengths and compares aspect rates by platform and business category. A rate is the number of reviews mentioning an aspect divided by the number of reviews in that group. Rare pairs are visible in the sorted count table.
@@ -31,4 +31,4 @@ The optional unlabeled set is unused. No pseudo-labeling or domain adaptation wa
 The last notebook section generates Presentation.pdf from the measured local results. Add your actual public Kaggle score and explanations of the errors. Review the PDF for Arabic text rendering and readability. Run all cells and save the executed notebook. Upload the CSV to Kaggle and select it for final ranking. Place the notebook, CSV, model, README and slides in the requested Drive folder and submit its link through the IEEE website.
 
 Current status
-The notebook has been generated and its Python syntax checked. Real competition data, validation scores, trained weights, the submission CSV and measured slides require a local run with the official files. No leaderboard result has been obtained.
+The four official CSVs were downloaded through the signed-in Kaggle page and extracted into mlearn/data. The training file has 1,971 rows, the test and sample submission files have 500 each, and the unlabeled file has 7,047. The notebook ran successfully with zero cell errors. The selected word and character model achieved validation micro-F1 0.6543, precision 0.6103 and recall 0.7052. The same split was used for model and threshold selection, so this is a development estimate. The model, submission CSV and slides were generated locally. No Kaggle submission or leaderboard score has been obtained. Confirm the name Abdalrahman Maher matches your committee registration.
